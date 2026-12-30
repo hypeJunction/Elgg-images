@@ -1,6 +1,5 @@
 {
     "name": "hypejunction/images",
-    "version": "4.0.0",
     "type": "elgg-plugin",
     "description": "Images API — image upload, manipulation, and thumbnail service",
     "homepage": "http://hypejunction.com",
