@@ -71,7 +71,8 @@ class ImageService
         $file->open('write');
         $file->close();
         move_uploaded_file($upload->getPathname(), $file->getFilenameOnFilestore());
-        $file->mimetype = ElggFile::detectMimeType($upload->getPathname(), $upload->getClientMimeType());
+        $detected = is_file($file->getFilenameOnFilestore()) ? mime_content_type($file->getFilenameOnFilestore()) : false;
+        $file->mimetype = $detected ?: $upload->getClientMimeType();
         $file->simpletype = 'image';
         $file->originalfilename = $originalfilename;
         if (!isset($file->title)) {
@@ -122,7 +123,8 @@ class ImageService
         $file->open('write');
         $file->write($contents);
         $file->close();
-        $file->mimetype = $file->detectMimeType();
+        $detected = is_file($file->getFilenameOnFilestore()) ? mime_content_type($file->getFilenameOnFilestore()) : false;
+        $file->mimetype = $detected ?: 'application/octet-stream';
         $file->simpletype = 'image';
         $file->originalfilename = $originalfilename;
         if (!isset($file->title)) {
@@ -247,7 +249,10 @@ class ImageService
      */
     public function getThumbFilename(ElggEntity $entity, $size = 'medium')
     {
-        $mimetype = $entity->detectMimeType(null, $entity->mimetype);
+        $mimetype = $entity->mimetype;
+        if (empty($mimetype) && $entity instanceof ElggFile && is_file($entity->getFilenameOnFilestore())) {
+            $mimetype = mime_content_type($entity->getFilenameOnFilestore());
+        }
         switch ($mimetype) {
             default:
                 $ext = 'jpg';
